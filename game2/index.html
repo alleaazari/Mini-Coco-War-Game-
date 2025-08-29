@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini War Game</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #f0f0f0; }
+    canvas { display: block; margin: auto; background: white; border: 2px solid black; }
+  </style>
+</head>
+<body>
+<canvas id="gameCanvas" width="800" height="600"></canvas>
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let player = { x: 400, y: 300, size: 40, speed: 5, name: prompt("Masukkan nama karakter:") };
+let bullets = [];
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === " ") {
+    bullets.push({ x: player.x + player.size/2, y: player.y });
+  }
+});
+
+function update() {
+  if (keys["ArrowLeft"]) player.x -= player.speed;
+  if (keys["ArrowRight"]) player.x += player.speed;
+  if (keys["ArrowUp"]) player.y -= player.speed;
+  if (keys["ArrowDown"]) player.y += player.speed;
+
+  bullets.forEach(b => b.y -= 8);
+  bullets = bullets.filter(b => b.y > 0);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Player
+  ctx.fillStyle = "black";
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+
+  // Name
+  ctx.fillStyle = "red";
+  ctx.font = "20px Arial";
+  ctx.fillText(player.name, player.x, player.y - 10);
+
+  // Bullets
+  ctx.fillStyle = "red";
+  bullets.forEach(b => ctx.beginPath(ctx.arc(b.x, b.y, 5, 0, Math.PI*2), ctx.fill()));
+}
+
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+gameLoop();
+</script>
+</body>
+</html>
